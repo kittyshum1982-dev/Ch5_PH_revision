@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heal Planet Earth! - P4A Humanities Ch.5 Revision Game</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for synthesized game sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka for playful headings & Nunito for clear readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(160deg, #e0f2fe 0%, #dcfce7 50%, #fef9c3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Tactile 3D Game Buttons */
+        .game-btn {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3.2s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+            50% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Custom Scrollbar for Notes Modal */
+        .notes-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .notes-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .notes-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="w-full max-w-5xl px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()" title="Back to Home">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500 border-b-4 border-emerald-700 flex items-center justify-center text-white text-xl shadow-md">
+                🌍
+            </div>
+            <div>
+                <h1 class="font-game text-lg sm:text-xl font-bold text-emerald-800 leading-tight">Heal Planet Earth!</h1>
+                <p class="text-xs font-bold text-sky-700">P4A Humanities • Ch.5 The Earth Is Sick</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Total Stars Pill -->
+            <div class="bg-white/90 backdrop-blur px-3 py-1.5 rounded-full border-2 border-amber-300 shadow-sm flex items-center gap-1.5">
+                <span class="text-amber-400 text-lg">⭐</span>
+                <span id="total-stars-display" class="font-game font-bold text-amber-700 text-sm sm:text-base">0 / 15</span>
+            </div>
+
+            <!-- Revision Notes Button -->
+            <button onclick="openNotesModal(currentGameId || 1)" class="game-btn bg-sky-500 hover:bg-sky-600 text-white font-game font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl border-b-4 border-sky-700 shadow-sm flex items-center gap-1.5">
+                <span>📖</span> <span class="hidden sm:inline">Notes</span>
+            </button>
+
+            <!-- Sound Toggle Button -->
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="game-btn bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm p-2 rounded-xl border-2 border-slate-200 border-b-4 shadow-sm" title="Toggle Sound">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main id="app-container" class="w-full max-w-5xl px-4 pb-10 flex-1 flex flex-col">
+
+        <!-- ==================== HOME SCREEN ==================== -->
+        <section id="home-screen" class="w-full flex flex-col items-center animate-pop">
+            <!-- Hero Banner with Animated Earth Health -->
+            <div class="w-full bg-white/90 backdrop-blur rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-emerald-100 mb-6 flex flex-col md:flex-row items-center gap-6">
+                <!-- Interactive SVG Earth Mascot -->
+                <div class="relative w-36 h-36 sm:w-44 sm:h-44 flex-shrink-0 animate-float flex items-center justify-center">
+                    <svg id="earth-svg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                        <!-- Outer Aura -->
+                        <circle id="earth-aura" cx="100" cy="100" r="92" fill="#e2e8f0" opacity="0.5"/>
+                        <!-- Ocean -->
+                        <circle id="earth-ocean" cx="100" cy="100" r="78" fill="#60a5fa"/>
+                        <!-- Continents -->
+                        <path id="earth-land-1" d="M55,65 Q70,45 95,55 Q110,65 100,85 Q85,95 65,90 Q45,85 55,65 Z" fill="#86efac"/>
+                        <path id="earth-land-2" d="M120,75 Q145,60 155,85 Q160,115 135,125 Q115,120 120,75 Z" fill="#86efac"/>
+                        <path id="earth-land-3" d="M60,120 Q85,115 95,140 Q90,160 65,155 Q48,140 60,120 Z" fill="#86efac"/>
+                        <!-- Face: Eyes -->
+                        <g id="earth-eyes-sick">
+                            <line x1="72" y1="90" x2="84" y2="100" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="84" y1="90" x2="72" y2="100" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="116" y1="90" x2="128" y2="100" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="128" y1="90" x2="116" y2="100" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                        </g>
+                        <g id="earth-eyes-happy" class="hidden">
+                            <circle cx="78" cy="95" r="6" fill="#1e293b"/>
+                            <circle cx="76" cy="93" r="2" fill="#ffffff"/>
+                            <circle cx="122" cy="95" r="6" fill="#1e293b"/>
+                            <circle cx="120" cy="93" r="2" fill="#ffffff"/>
+                        </g>
+                        <!-- Cheeks -->
+                        <circle cx="65" cy="108" r="7" fill="#fca5a5" opacity="0.6"/>
+                        <circle cx="135" cy="108" r="7" fill="#fca5a5" opacity="0.6"/>
+                        <!-- Mouth -->
+                        <path id="earth-mouth-sick" d="M88,125 Q100,115 112,125" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                        <path id="earth-mouth-ok" class="hidden" d="M88,120 L112,120" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                        <path id="earth-mouth-happy" class="hidden" d="M84,116 Q100,134 116,116" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Band-aid (visible when sick) -->
+                        <g id="earth-bandaid" transform="rotate(-25 130 60)">
+                            <rect x="112" y="50" width="38" height="16" rx="6" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+                            <line x1="125" y1="50" x2="125" y2="66" stroke="#ea580c" stroke-width="1.5"/>
+                            <line x1="137" y1="50" x2="137" y2="66" stroke="#ea580c" stroke-width="1.5"/>
+                        </g>
+                        <!-- Sparkles (visible when healthy) -->
+                        <g id="earth-sparkles" class="hidden">
+                            <text x="15" y="45" font-size="22">✨</text>
+                            <text x="160" y="50" font-size="22">🌸</text>
+                            <text x="155" y="175" font-size="20">🌱</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Earth Status & Progress -->
+                <div class="flex-1 text-center md:text-left w-full">
+                    <div class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                        Unit 2: The Earth Is My Home
+                    </div>
+                    <h2 id="earth-status-title" class="font-game text-2xl sm:text-3xl font-bold text-slate-800 mb-1">
+                        Oh no! The Earth is sick! 🤒
+                    </h2>
+                    <p id="earth-status-desc" class="text-slate-600 text-sm sm:text-base mb-4">
+                        Complete all 5 revision games to heal our planet and become an Eco-Champion!
+                    </p>
+
+                    <!-- Health Meter -->
+                    <div class="w-full bg-slate-200 rounded-full h-5 overflow-hidden border-2 border-slate-300 shadow-inner">
+                        <div id="earth-health-bar" class="h-full bg-gradient-to-r from-amber-400 via-lime-400 to-emerald-500 transition-all duration-700 flex items-center justify-end pr-2 text-xs font-extrabold text-white" style="width: 10%;">
+                            0%
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-xs font-bold text-slate-500 mt-1.5">
+                        <span>🤒 Sick</span>
+                        <span>🌤️ Recovering</span>
+                        <span>🌟 Healthy Earth!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 Revision Games Grid -->
+            <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" id="game-cards-grid">
+                <!-- Cards are dynamically rendered by JS -->
+            </div>
+
+            <!-- Reset Progress Button (Subtle) -->
+            <div class="mt-8 text-center">
+                <button onclick="openResetModal()" class="text-xs font-bold text-slate-400 hover:text-rose-500 underline transition-colors">
+                    Reset All Game Progress
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== ACTIVE GAME STAGE ==================== -->
+        <section id="game-stage" class="hidden w-full flex-1 flex flex-col">
+            <!-- Game Header Bar -->
+            <div class="w-full bg-white/95 rounded-2xl p-3 sm:p-4 shadow-md border-2 border-slate-100 mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button onclick="goHome()" class="game-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-game font-bold text-sm px-3 py-2 rounded-xl border-b-4 border-slate-300">
+                        ⬅ Home
+                    </button>
+                    <div>
+                        <span id="stage-part-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Notes Part 1</span>
+                        <h2 id="stage-title" class="font-game text-lg sm:text-xl font-bold text-slate-800 leading-tight">Game Title</h2>
+                    </div>
+                </div>
+
+                <!-- Progress & Score -->
+                <div class="flex items-center gap-3 ml-auto">
+                    <div class="text-right">
+                        <div class="text-xs font-bold text-slate-500">Question</div>
+                        <div id="stage-progress-text" class="font-game font-bold text-sky-700 text-base">1 / 8</div>
+                    </div>
+                    <div class="w-24 sm:w-32 bg-slate-200 rounded-full h-3.5 overflow-hidden border border-slate-300">
+                        <div id="stage-progress-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                    <div class="bg-amber-50 border-2 border-amber-200 px-3 py-1 rounded-xl text-center">
+                        <div class="text-[10px] font-extrabold text-amber-600 uppercase">Score</div>
+                        <div id="stage-score-text" class="font-game font-bold text-amber-700 text-base leading-none">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Game Board Area -->
+            <div id="game-board" class="w-full bg-white/95 rounded-3xl p-4 sm:p-7 shadow-xl border-2 border-slate-100 flex-1 flex flex-col justify-between relative overflow-hidden">
+                <!-- Game content injected here -->
+            </div>
+        </section>
+
+        <!-- ==================== RESULT SCREEN ==================== -->
+        <section id="result-screen" class="hidden w-full max-w-xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-200 text-center animate-pop my-auto">
+            <div id="result-emoji" class="text-6xl mb-3">🏆</div>
+            <h2 id="result-title" class="font-game text-3xl font-bold text-emerald-700 mb-2">Mission Complete!</h2>
+            <p id="result-subtitle" class="text-slate-600 font-semibold mb-5">Great job revising!</p>
+
+            <!-- Stars Earned -->
+            <div id="result-stars" class="flex justify-center gap-3 text-5xl mb-6">
+                <span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+
+            <!-- Stats Box -->
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-100">
+                    <div class="text-xs font-extrabold text-sky-600 uppercase">Score</div>
+                    <div id="result-score" class="font-game text-2xl font-bold text-sky-800">8 / 8</div>
+                </div>
+                <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-100">
+                    <div class="text-xs font-extrabold text-emerald-600 uppercase">Accuracy</div>
+                    <div id="result-accuracy" class="font-game text-2xl font-bold text-emerald-800">100%</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="replayCurrentGame()" class="game-btn flex-1 bg-amber-400 hover:bg-amber-500 text-amber-950 font-game font-bold py-3 px-5 rounded-2xl border-b-4 border-amber-600 shadow">
+                    🔄 Play Again
+                </button>
+                <button id="next-game-btn" onclick="playNextGame()" class="game-btn flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-game font-bold py-3 px-5 rounded-2xl border-b-4 border-emerald-700 shadow">
+                    Next Game ➡
+                </button>
+                <button onclick="goHome()" class="game-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-game font-bold py-3 px-5 rounded-2xl border-b-4 border-slate-300">
+                    🏠 Home
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== REVISION NOTES MODAL ==================== -->
+    <div id="notes-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl border-2 border-sky-200 animate-pop overflow-hidden">
+            <div class="bg-sky-500 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📖</span>
+                    <h3 class="font-game text-xl font-bold">Ch.5 Revision Notes</h3>
+                </div>
+                <button onclick="closeNotesModal()" class="w-9 h-9 rounded-full bg-sky-600 hover:bg-sky-700 font-bold text-lg flex items-center justify-center">✕</button>
+            </div>
+            <!-- Part Tabs -->
+            <div class="flex overflow-x-auto bg-sky-50 px-3 py-2 gap-1.5 border-b border-sky-100" id="notes-tabs">
+                <!-- Rendered by JS -->
+            </div>
+            <!-- Notes Body -->
+            <div id="notes-content" class="p-5 overflow-y-auto notes-scroll text-sm sm:text-base space-y-3 text-slate-700">
+                <!-- Rendered by JS -->
+            </div>
+            <div class="p-3 bg-slate-50 border-t border-slate-100 text-right">
+                <button onclick="closeNotesModal()" class="game-btn bg-sky-500 hover:bg-sky-600 text-white font-game font-bold px-5 py-2 rounded-xl border-b-4 border-sky-700">
+                    Got it!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== RESET CONFIRMATION MODAL (No confirm()) ==================== -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl border-2 border-rose-200 animate-pop">
+            <div class="text-4xl mb-2">🔄</div>
+            <h3 class="font-game text-xl font-bold text-slate-800 mb-2">Reset All Progress?</h3>
+            <p class="text-sm text-slate-600 mb-5">This will clear all earned stars and reset Planet Earth's health meter.</p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="game-btn flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-game font-bold py-2.5 rounded-xl border-b-4 border-slate-300">Cancel</button>
+                <button onclick="confirmResetProgress()" class="game-btn flex-1 bg-rose-500 hover:bg-rose-600 text-white font-game font-bold py-2.5 rounded-xl border-b-4 border-rose-700">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+    <script>
+        /* =====================================================================
+           1. AUDIO ENGINE (Tone.js - Synthesized Sounds, No External URLs)
+           ===================================================================== */
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                try {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                } catch (e) {
+                    console.warn("Audio init skipped:", e);
+                }
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!synth) return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.16);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E3", "16n", now);
+                    synth.triggerAttackRelease("C3", "8n", now + 0.1);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("G4", "32n", now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+                    synth.triggerAttackRelease(["D5", "F5", "A5"], "8n", now + 0.18);
+                    synth.triggerAttackRelease(["E5", "G5", "C6"], "4n", now + 0.36);
+                }
+            } catch (e) {
+                // Gracefully ignore audio errors on restricted devices
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        /* =====================================================================
+           2. GAME METADATA & REVISION NOTES CONTENT (Parts 1 to 5)
+           ===================================================================== */
+        const GAMES_META = [
+            {
+                id: 1,
+                partLabel: "Game 1 • Notes Part 1",
+                title: "Resource Sorter",
+                subtitle: "Natural resources on Earth & in China",
+                icon: "🌱",
+                colorBg: "bg-emerald-50",
+                colorBorder: "border-emerald-200",
+                btnBg: "bg-emerald-500 hover:bg-emerald-600 border-emerald-700",
+                badgeClass: "bg-emerald-100 text-emerald-800"
+            },
+            {
+                id: 2,
+                partLabel: "Game 2 • Notes Part 2",
+                title: "Chain Reaction Detective",
+                subtitle: "Improper use: Cause → Result → Impact",
+                icon: "⛓️",
+                colorBg: "bg-amber-50",
+                colorBorder: "border-amber-200",
+                btnBg: "bg-amber-500 hover:bg-amber-600 border-amber-700",
+                badgeClass: "bg-amber-100 text-amber-800"
+            },
+            {
+                id: 3,
+                partLabel: "Game 3 • Notes Part 3",
+                title: "China Eco-Engineer",
+                subtitle: "Desertification, water & climate solutions",
+                icon: "🚄",
+                colorBg: "bg-sky-50",
+                colorBorder: "border-sky-200",
+                btnBg: "bg-sky-500 hover:bg-sky-600 border-sky-700",
+                badgeClass: "bg-sky-100 text-sky-800"
+            },
+            {
+                id: 4,
+                partLabel: "Game 4 • Notes Part 4",
+                title: "Hong Kong Eco-Guardian",
+                subtitle: "Air, water, sewage & extreme weather",
+                icon: "🏙️",
+                colorBg: "bg-indigo-50",
+                colorBorder: "border-indigo-200",
+                btnBg: "bg-indigo-500 hover:bg-indigo-600 border-indigo-700",
+                badgeClass: "bg-indigo-100 text-indigo-800"
+            },
+            {
+                id: 5,
+                partLabel: "Game 5 • Notes Part 5",
+                title: "Green Life Hero",
+                subtitle: "Low-carbon habits & protecting nature",
+                icon: "🦸",
+                colorBg: "bg-teal-50",
+                colorBorder: "border-teal-200",
+                btnBg: "bg-teal-500 hover:bg-teal-600 border-teal-700",
+                badgeClass: "bg-teal-100 text-teal-800"
+            }
+        ];
+
+        const REVISION_NOTES = {
+            1: {
+                title: "Part 1: Natural Resources on Earth & in China",
+                html: `
+                    <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                        <h4 class="font-game font-bold text-emerald-800 mb-1.5">🌍 Natural Resources & Uses</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><b>Animals:</b> We eat animals and use them as <b>raw materials</b> (e.g., woollen sweater, cheese).</li>
+                            <li><b>Plants:</b> We eat plants and use them as <b>raw materials</b> (e.g., wooden furniture).</li>
+                            <li><b>Water:</b> Used for <b>drinking, cooking, watering fields, rearing cattle and sheep, and planting trees</b>.</li>
+                            <li><b>Minerals:</b> We use <b>coal and oil</b> resources as <b>fuel</b>, and extract minerals as <b>raw materials</b>.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                        <h4 class="font-game font-bold text-amber-800 mb-1.5">🇨🇳 Natural Resources in China</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><b>Minerals:</b> such as coal, iron and copper.</li>
+                            <li><b>Water resources:</b> such as rivers and ponds.</li>
+                            <li><b>Animals and plants:</b> Tropical rainforests, forests, and grasslands are home to many animals and plants. Rivers and oceans are home to different kinds of fish.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            2: {
+                title: "Part 2: Improper Use of Natural Resources",
+                html: `
+                    <div class="space-y-2.5">
+                        <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
+                            <h4 class="font-game font-bold text-sky-800">1. Water Resources</h4>
+                            <p><b>Cause:</b> Not cherishing or protecting water resources</p>
+                            <p><b>Result:</b> Cause <b>water pollution</b></p>
+                            <p><b>Impact:</b> Affect <b>fresh water supply</b></p>
+                        </div>
+                        <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200">
+                            <h4 class="font-game font-bold text-orange-800">2. Coal and Oil Resources</h4>
+                            <p><b>Cause:</b> Overuse of coal and oil resources</p>
+                            <p><b>Result:</b> Produce a lot of <b>carbon dioxide</b></p>
+                            <p><b>Impact:</b> Lead to <b>climate change</b> and <b>extreme weather events</b> (heavy rain and strong typhoons)</p>
+                        </div>
+                        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                            <h4 class="font-game font-bold text-amber-800">3. Land & Forest Resources</h4>
+                            <p><b>Cause:</b> Clearing forests, overgrazing and over-exploitation</p>
+                            <p><b>Result:</b> Without the protection of trees, the risk of <b>soil erosion</b> increases</p>
+                            <p><b>Impacts:</b> The land absorbs less water, so heavy rain causes <b>flooding</b> easily; a decrease in <b>farmland and animal habitats</b>.</p>
+                        </div>
+                    </div>
+                `
+            },
+            3: {
+                title: "Part 3: China's Challenges & Solutions",
+                html: `
+                    <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                        <h4 class="font-game font-bold text-amber-800 mb-1">🏜️ Desertification</h4>
+                        <p><b>Harms:</b> (1) Land became bare & crop yields reduced. (2) Sandstorms lower air quality in other regions.</p>
+                        <p><b>Measures:</b> Planted trees along edges of deserts (Great Green Wall around Taklamakan Desert); turned some farmland & grazing land back into forests or grasslands.</p>
+                        <p><b>Bijie, Guizhou:</b> Implemented <b>Grain for Green</b> programme (planted fruit trees) → improved environment & greatly increased local income.</p>
+                    </div>
+                    <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
+                        <h4 class="font-game font-bold text-sky-800 mb-1">💧 Uneven Water Distribution</h4>
+                        <p><b>Rainfall:</b> Higher in Southern China (Zhu Jiang, Chang Jiang); lower in Northern China (Huang He, Hai He) → <b>uneven</b>.</p>
+                        <p><b>Solution:</b> <b>South-North Water Transfer Project</b> (transfers water from the wet south to the north).</p>
+                    </div>
+                    <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                        <h4 class="font-game font-bold text-emerald-800 mb-1">🌡️ Dealing with Climate Change</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><b>Renewable energy:</b> Hydropower, solar power, wind power emit fewer greenhouse gases than coal and natural gas.</li>
+                            <li><b>Green living:</b> Electric / new energy vehicles reduce exhaust emissions; green products require fewer resources, emit fewer pollutants, and are easy to recycle and reuse.</li>
+                            <li><b>Promises:</b> Reach <b>carbon peak by 2030</b> and achieve <b>carbon neutrality by 2060</b>.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            4: {
+                title: "Part 4: Hong Kong's Challenges & Solutions",
+                html: `
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                        <h4 class="font-game font-bold text-slate-800 mb-1">🌫️ Air Pollution</h4>
+                        <p><b>Health:</b> Irritates throat, causes coughing & worsens asthma.</p>
+                        <p><b>Society:</b> Spoils scenic views (hurts tourism); reduces visibility (affects sailing of ships); increases healthcare spending & government financial burden; less attractive to foreign investors & professionals.</p>
+                        <p><b>Measures:</b> Laws against idling engines; promote electric vehicles; increase cleaner natural gas power; HK & Guangdong work jointly on regional air pollution.</p>
+                    </div>
+                    <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
+                        <h4 class="font-game font-bold text-sky-800 mb-1">🚰 Water Supply & Sewage</h4>
+                        <p><b>3 Water Sources:</b> Rainwater collected in HK, desalination of sea water, Dongjiang water from Guangdong.</p>
+                        <p><b>Save Water:</b> Usage is high & Dongjiang had droughts. Take a shower instead of a bath; use water saving devices.</p>
+                        <p><b>Sewage Sources:</b> Households (cleaning/washing/flushing), Restaurants (dish/food washing, stove cleaning), Factories (manufacturing), Farms (livestock rearing).</p>
+                        <p><b>Sewage Measures & Harm:</b> Government collects & treats sewage; charges via <b>polluter-pays principle</b>. Untreated sewage causes unpleasant smell, germs (unsuitable for swimming), and destroys river ecosystems (kills fish).</p>
+                    </div>
+                    <div class="bg-indigo-50 p-3.5 rounded-2xl border border-indigo-200">
+                        <h4 class="font-game font-bold text-indigo-800 mb-1">⛈️ Extreme Weather</h4>
+                        <p><b>Changes:</b> Extreme rainfall more severe; very hot days increase, cold days decrease. Heavy rain leads to flooding.</p>
+                        <p><b>Measures:</b> Carry out <b>river training works</b> (widening rivers) to reduce flooding; issue <b>Guidance Notes</b> for workplace safety under very hot weather.</p>
+                    </div>
+                `
+            },
+            5: {
+                title: "Part 5: How Can We Care for the Environment?",
+                html: `
+                    <div class="bg-teal-50 p-3.5 rounded-2xl border border-teal-200">
+                        <h4 class="font-game font-bold text-teal-800 mb-1">♻️ Reduce Carbon Emission</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><b>Clothing:</b> Buy clothes when needed; use washing machine only when there are enough clothes.</li>
+                            <li><b>Food:</b> Buy an appropriate amount of food with simple packaging; use our own food containers for takeaways.</li>
+                            <li><b>Living:</b> Buy energy-saving electrical appliances; turn off electrical appliances when not in use.</li>
+                            <li><b>Transport:</b> Climb the stairs instead of using lift; walk instead of using vehicles & avoid taking taxis.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
+                        <h4 class="font-game font-bold text-emerald-800 mb-1">🌿 Why Protect the Natural Environment?</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><b>Fight climate change:</b> Trees capture carbon dioxide and lower air temperature; corals and mangroves reduce the impact of waves.</li>
+                            <li><b>Know HK & Develop Awareness:</b> Relax and learn in HK's nature, know more about beautiful views, and develop a sense of responsibility and environmental awareness.</li>
+                        </ul>
+                    </div>
+                `
+            }
+        };
+
+        /* =====================================================================
+           3. QUESTION BANKS FOR ALL 5 GAMES
+           ===================================================================== */
+
+        // GAME 1: Natural Resource Sorter (Notes Part 1)
+        const GAME1_ITEMS = [
+            {
+                icon: "🧶🧀",
+                prompt: "We eat them and use them as raw materials (e.g., woollen sweaters & cheese).",
+                hint: "Think about sheep and cattle!",
+                answer: "Animals",
+                explanation: "Animals provide us with food and raw materials like wool and milk for cheese."
+            },
+            {
+                icon: "🪑🥗",
+                prompt: "We eat them and use them as raw materials (e.g., wooden furniture).",
+                hint: "Trees and vegetables belong to this group.",
+                answer: "Plants",
+                explanation: "We eat plants and use wood from trees as raw materials for furniture."
+            },
+            {
+                icon: "🚰🌾",
+                prompt: "Used for drinking, cooking, watering fields, rearing cattle and sheep, and planting trees.",
+                hint: "Essential liquid for all living things!",
+                answer: "Water",
+                explanation: "Water is needed for drinking, cooking, farming, rearing livestock, and growing trees."
+            },
+            {
+                icon: "⛽⛏️",
+                prompt: "We use coal and oil as fuel, and extract these as raw materials.",
+                hint: "Dug from underground!",
+                answer: "Minerals",
+                explanation: "Minerals include coal and oil (used as fuel) as well as metals extracted as raw materials."
+            },
+            {
+                icon: "🪨🔩",
+                prompt: "In China, coal, iron, and copper are important examples of this resource.",
+                hint: "Found in mines across China.",
+                answer: "Minerals",
+                explanation: "China is rich in mineral resources such as coal, iron, and copper."
+            },
+            {
+                icon: "🏞️💧",
+                prompt: "In China, rivers and ponds are examples of this natural resource.",
+                hint: "Fresh water bodies!",
+                answer: "Water",
+                explanation: "Rivers and ponds are key water resources in China."
+            },
+            {
+                icon: "🌴🌲",
+                prompt: "China's tropical rainforests, forests, and grasslands provide rich habitats and these resources.",
+                hint: "Green living things growing on land!",
+                answer: "Plants",
+                explanation: "Tropical rainforests, forests, and grasslands are rich in plant (and animal) resources."
+            },
+            {
+                icon: "🐟🌊",
+                prompt: "China's rivers and oceans are home to many different kinds of fish, which are...",
+                hint: "Living creatures that swim!",
+                answer: "Animals",
+                explanation: "Fish living in rivers and oceans are part of China's animal resources."
+            }
+        ];
+
+        // GAME 2: Chain Reaction Detective (Notes Part 2)
+        // Part A: 3 Multi-step Chains (Cause -> Result -> Impact), Part B: 3 Quick True/False Checks
+        const GAME2_CHAINS = [
+            {
+                topic: "Water Resources",
+                icon: "💧",
+                cause: "Not cherishing or protecting water resources",
+                resultCorrect: "Causes water pollution",
+                resultOptions: [
+                    "Causes water pollution",
+                    "Produces a lot of carbon dioxide",
+                    "Increases the risk of soil erosion"
+                ],
+                impactCorrect: "Affects fresh water supply",
+                impactOptions: [
+                    "Affects fresh water supply",
+                    "Leads to strong typhoons",
+                    "Causes a decrease in animal habitats on land"
+                ],
+                explanation: "Not protecting water → water pollution → affects our fresh water supply!"
+            },
+            {
+                topic: "Coal & Oil Resources",
+                icon: "🛢️",
+                cause: "Overuse of coal and oil resources",
+                resultCorrect: "Produces a lot of carbon dioxide",
+                resultOptions: [
+                    "Causes water pollution",
+                    "Produces a lot of carbon dioxide",
+                    "Makes rivers wider"
+                ],
+                impactCorrect: "Leads to climate change and extreme weather (heavy rain, strong typhoons)",
+                impactOptions: [
+                    "Affects fresh water supply directly",
+                    "Leads to climate change and extreme weather (heavy rain, strong typhoons)",
+                    "Increases crop yields"
+                ],
+                explanation: "Overusing coal & oil → lots of carbon dioxide → climate change & extreme weather!"
+            },
+            {
+                topic: "Land & Forest Resources",
+                icon: "🌲",
+                cause: "Clearing forests, overgrazing, and over-exploitation",
+                resultCorrect: "Without trees, the risk of soil erosion increases",
+                resultOptions: [
+                    "Produces a lot of carbon dioxide",
+                    "Without trees, the risk of soil erosion increases",
+                    "Causes water pollution directly"
+                ],
+                impactCorrect: "Land absorbs less water (causes flooding easily) & reduces farmland and animal habitats",
+                impactOptions: [
+                    "Land absorbs less water (causes flooding easily) & reduces farmland and animal habitats",
+                    "Increases the number of cold days",
+                    "Improves air quality"
+                ],
+                explanation: "Clearing forests & overgrazing → soil erosion → flooding & loss of farmland/animal habitats!"
+            }
+        ];
+
+        // GAME 3: China Eco-Engineer (Notes Part 3)
+        const GAME3_MISSIONS = [
+            {
+                badge: "🏜️ Desertification Harm",
+                question: "What harm does desertification bring to China?",
+                options: [
+                    "The land becomes bare, crop yields reduce, and sandstorms lower air quality",
+                    "Annual rainfall becomes too high in Northern China",
+                    "Rivers become too deep for ships to sail",
+                    "It increases the number of fruit trees"
+                ],
+                correct: 0,
+                explanation: "Desertification makes land bare, reduces crop yields, and causes sandstorms that lower air quality in other regions."
+            },
+            {
+                badge: "🌳 Desertification Measure",
+                question: "How does the Chinese government fight desertification (e.g., Great Green Wall around Taklamakan Desert)?",
+                options: [
+                    "By building more factories in the desert",
+                    "By planting trees along desert edges and turning some farmland/grazing land back into forests or grasslands",
+                    "By using more coal and oil",
+                    "By digging up all the grass"
+                ],
+                correct: 1,
+                explanation: "Planting trees along desert edges and restoring forests/grasslands stops sandstorms and desert expansion."
+            },
+            {
+                badge: "🍑 Bijie, Guizhou Province",
+                question: "Under the 'Grain for Green' programme in Bijie, people planted fruit trees on farmland. What were the TWO results?",
+                options: [
+                    "More sandstorms and less rain",
+                    "The environment was improved AND local people's income greatly increased",
+                    "Less farmland and lower income",
+                    "Air pollution increased and crops died"
+                ],
+                correct: 1,
+                explanation: "Fruit trees stopped soil erosion (improved the environment) and selling fruits greatly increased local people's income!"
+            },
+            {
+                badge: "🌧️ Rainfall in China",
+                question: "How is annual rainfall distributed across China?",
+                options: [
+                    "Evenly distributed everywhere in China",
+                    "Higher in Northern China (Huang He, Hai He) than Southern China",
+                    "Higher in Southern China (Zhu Jiang, Chang Jiang) and lower in Northern China — it is uneven",
+                    "There is no rainfall in Southern China"
+                ],
+                correct: 2,
+                explanation: "Southern China (Zhu Jiang, Chang Jiang) has higher rainfall than Northern China (Huang He, Hai He), so water distribution is uneven."
+            },
+            {
+                badge: "🚰 Water Solution",
+                question: "Which mega-project solves China's uneven distribution of water resources?",
+                options: [
+                    "The Grain for Green Programme",
+                    "The South-North Water Transfer Project (wet south to north)",
+                    "The Great Green Wall Project",
+                    "The North-to-South Desalination Project"
+                ],
+                correct: 1,
+                explanation: "The South-North Water Transfer Project transfers water from the wet south to the drier north."
+            },
+            {
+                badge: "⚡ Renewable Energy",
+                question: "Why does China develop hydropower, solar power, and wind power?",
+                options: [
+                    "They emit fewer greenhouse gases than using coal and natural gas",
+                    "They produce more carbon dioxide",
+                    "They use up more coal and oil",
+                    "They make the weather hotter"
+                ],
+                correct: 0,
+                explanation: "Hydropower, solar power, and wind power emit fewer greenhouse gases than coal and natural gas, helping fight climate change."
+            },
+            {
+                badge: "🚗 Green Living",
+                question: "How do electric vehicles (NEVs) and green products help people lead a low-carbon life?",
+                options: [
+                    "They use more fossil fuels and plastic",
+                    "EVs reduce exhaust emissions; green products use fewer resources, emit fewer pollutants, and are easy to recycle and reuse",
+                    "They are impossible to recycle",
+                    "They increase air pollutants"
+                ],
+                correct: 1,
+                explanation: "Electric vehicles cut exhaust emissions, while green products save resources, reduce pollutants, and are easy to recycle and reuse."
+            },
+            {
+                badge: "🎯 Carbon Promises",
+                question: "What are China's two big promises to reduce carbon dioxide emissions?",
+                options: [
+                    "Carbon peak by 2020 and carbon neutrality by 2030",
+                    "Carbon peak by 2030 and carbon neutrality by 2060",
+                    "Carbon peak by 2050 and carbon neutrality by 2100",
+                    "Carbon peak by 2040 and carbon neutrality by 2050"
+                ],
+                correct: 1,
+                explanation: "China promised to strive to reach carbon peak by 2030 and achieve carbon neutrality by 2060!"
+            }
+        ];
+
+        // GAME 4: Hong Kong Eco-Guardian (Notes Part 4)
+        const GAME4_MISSIONS = [
+            {
+                badge: "😷 Air Pollution • Health",
+                question: "How does polluted air affect people's health in Hong Kong?",
+                options: [
+                    "It irritates the throat, causing coughing and worsening asthma",
+                    "It makes people grow taller",
+                    "It cures respiratory diseases",
+                    "It only affects fish in the sea"
+                ],
+                correct: 0,
+                explanation: "Polluted air irritates the throat, causing coughing and making asthma worse."
+            },
+            {
+                badge: "🚢 Air Pollution • Society",
+                question: "Which of the following is NOT an impact of air pollution on Hong Kong society?",
+                options: [
+                    "Spoils scenic views and affects tourism development",
+                    "Reduces visibility and affects the sailing of ships",
+                    "Increases public healthcare spending and makes HK less attractive to foreign investors",
+                    "Increases the supply of fresh water in reservoirs"
+                ],
+                correct: 3,
+                explanation: "Air pollution hurts tourism, ship sailing, healthcare budgets, and foreign investment — it does not increase fresh water!"
+            },
+            {
+                badge: "🏛️ Air Pollution • Measures",
+                question: "Which set of measures does the HK government use to reduce air pollution?",
+                options: [
+                    "Laws against idling engines, promoting electric vehicles, cleaner natural gas power, and working jointly with Guangdong",
+                    "Encouraging more fossil fuel cars and coal power plants",
+                    "Stopping all ships from entering Victoria Harbour",
+                    "Building sand barriers around deserts"
+                ],
+                correct: 0,
+                explanation: "HK sets laws against idling engines, promotes EVs, uses cleaner natural gas power, and works jointly with Guangdong on regional air pollution."
+            },
+            {
+                badge: "💧 HK Water Sources",
+                question: "What are the THREE major sources of drinking water in Hong Kong?",
+                options: [
+                    "Rainwater, melted snow, and bottled water",
+                    "Rainwater collected in HK, desalination of sea water, and Dongjiang water from Guangdong",
+                    "Huang He water, Hai He water, and rainwater",
+                    "River water, pond water, and groundwater"
+                ],
+                correct: 1,
+                explanation: "Hong Kong gets fresh water from rainwater, desalination of sea water (Tseung Kwan O), and Dongjiang water from Guangdong."
+            },
+            {
+                badge: "🚿 Saving Water",
+                question: "Why should Hong Kong people save water, and how can we do it?",
+                options: [
+                    "Water usage is high & Dongjiang had droughts → Take a shower instead of a bath and use water saving devices",
+                    "Water usage is very low → Take long baths every day",
+                    "Reservoirs are always full → Leave taps running",
+                    "Rainwater meets 100% of our demand → No need to save"
+                ],
+                correct: 0,
+                explanation: "HK's daily water usage is high and Dongjiang has faced droughts. Taking showers instead of baths and using water saving devices help save water!"
+            },
+            {
+                badge: "🏭 Sources of Sewage",
+                question: "Match the sewage source: Dish and food washing, and stove cleaning produce sewage in...",
+                options: [
+                    "Farms",
+                    "Factories",
+                    "Restaurants",
+                    "Parks"
+                ],
+                correct: 2,
+                explanation: "Restaurants produce sewage from dish/food washing and stove cleaning. (Households: cleaning/flushing; Factories: manufacturing; Farms: livestock rearing.)"
+            },
+            {
+                badge: "⚖️ Sewage Measures",
+                question: "How does the Hong Kong government prevent sewage from polluting rivers and the sea?",
+                options: [
+                    "Releases sewage straight into beaches",
+                    "Collects and treats sewage before releasing it, and collects sewage charges using the polluter-pays principle",
+                    "Asks farms to stop rearing livestock",
+                    "Turns off all water pipes at night"
+                ],
+                correct: 1,
+                explanation: "The government collects and treats sewage before release, and charges sewage fees according to the polluter-pays principle."
+            },
+            {
+                badge: "🐟 Harm of Sewage",
+                question: "What happens when untreated sewage is released into rivers and the sea?",
+                options: [
+                    "Sea water smells unpleasant, grows germs (beaches unsuitable for swimming), and destroys river ecosystems causing fish to die",
+                    "It makes beaches cleaner for swimmers",
+                    "It helps fish grow faster",
+                    "It lowers the air temperature"
+                ],
+                correct: 0,
+                explanation: "Polluted water smells bad, breeds germs (unsafe for swimming), and destroys river ecosystems, killing fish and other living things."
+            },
+            {
+                badge: "🌡️ Extreme Weather in HK",
+                question: "How has extreme weather changed in Hong Kong in recent years?",
+                options: [
+                    "Extreme rainfall is less severe and cold days are increasing",
+                    "Extreme rainfall events are more severe; very hot days increase and cold days decrease",
+                    "There are no more heavy rain events",
+                    "Very hot days have decreased to zero"
+                ],
+                correct: 1,
+                explanation: "Hong Kong has seen more severe extreme rainfall, more very hot days (≥33°C), and fewer cold days (≤12°C)."
+            },
+            {
+                badge: "🌊 Weather Measures",
+                question: "What measures does the HK government take to deal with flooding and very hot weather?",
+                options: [
+                    "Carries out river training works (widening rivers) AND issues Guidance Notes for workplace safety under very hot weather",
+                    "Closes all roads when it is sunny",
+                    "Plants fruit trees in Victoria Harbour",
+                    "Sets laws against idling engines"
+                ],
+                correct: 0,
+                explanation: "River training works (like widening rivers) reduce flooding risk, and Guidance Notes ensure workplace safety in very hot weather."
+            }
+        ];
+
+        // GAME 5: Green Life Hero (Notes Part 5)
+        // 8 Low-Carbon Habits to Sort into Clothing / Food / Living / Transport + 2 Protect Nature Questions
+        const GAME5_HABITS = [
+            { icon: "👕", text: "Buy clothes only when needed.", category: "Clothing" },
+            { icon: "🧺", text: "Use the washing machine only when there are enough clothes.", category: "Clothing" },
+            { icon: "🍱", text: "Buy an appropriate amount of food with simple packaging.", category: "Food" },
+            { icon: "🥡", text: "Use our own food containers when we order takeaways.", category: "Food" },
+            { icon: "❄️", text: "Buy energy-saving electrical appliances.", category: "Living" },
+            { icon: "💡", text: "Turn off electrical appliances when they are not in use.", category: "Living" },
+            { icon: "🪜", text: "Climb the stairs instead of using the lift.", category: "Transport" },
+            { icon: "🚶", text: "Walk instead of using vehicles. Avoid taking taxis.", category: "Transport" }
+        ];
+
+        const GAME5_NATURE_QS = [
+            {
+                badge: "🌳 Fight Climate Change",
+                question: "How do trees, corals, and mangroves help fight climate change?",
+                options: [
+                    "Trees capture carbon dioxide and lower air temperature; corals and mangroves reduce the impact of waves",
+                    "Trees produce carbon dioxide and warm up the air",
+                    "Corals and mangroves make waves stronger",
+                    "They produce electricity for power plants"
+                ],
+                correct: 0,
+                explanation: "Trees absorb carbon dioxide and cool the air, while corals and mangroves protect coastlines by reducing wave impact!"
+            },
+            {
+                badge: "🏞️ Love Hong Kong Nature",
+                question: "Besides fighting climate change, why else should we protect Hong Kong's natural environment?",
+                options: [
+                    "So we can relax and learn in nature, know more about HK's beautiful views, and develop a sense of responsibility & environmental awareness",
+                    "So we can build more shopping malls in country parks",
+                    "So we never have to go outdoors",
+                    "So we can cut down more trees"
+                ],
+                correct: 0,
+                explanation: "Protecting nature lets us relax, learn, appreciate Hong Kong's beauty, and build responsibility and environmental awareness."
+            }
+        ];
+
+        /* =====================================================================
+           4. APPLICATION STATE & PERSISTENCE
+           ===================================================================== */
+        const STORAGE_KEY = 'p4a_humanities_ch5_progress_v1';
+
+        let progress = loadProgress();
+        let currentGameId = null;
+        let gameState = {};
+
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {}
+            return {
+                1: { completed: false, stars: 0, bestPct: 0 },
+                2: { completed: false, stars: 0, bestPct: 0 },
+                3: { completed: false, stars: 0, bestPct: 0 },
+                4: { completed: false, stars: 0, bestPct: 0 },
+                5: { completed: false, stars: 0, bestPct: 0 }
+            };
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            } catch (e) {}
+        }
+
+        /* =====================================================================
+           5. HOME SCREEN & EARTH HEALTH RENDERING
+           ===================================================================== */
+        function renderHome() {
+            let totalStars = 0;
+            let completedCount = 0;
+
+            for (let i = 1; i <= 5; i++) {
+                totalStars += progress[i].stars;
+                if (progress[i].completed) completedCount++;
+            }
+
+            // Update Header Stars
+            document.getElementById('total-stars-display').textContent = `${totalStars} / 15`;
+
+            // Update Earth Health Bar & Mascot
+            const healthPct = Math.round((completedCount / 5) * 100);
+            const bar = document.getElementById('earth-health-bar');
+            bar.style.width = `${Math.max(healthPct, 12)}%`;
+            bar.textContent = `${healthPct}%`;
+
+            const titleEl = document.getElementById('earth-status-title');
+            const descEl = document.getElementById('earth-status-desc');
+            const ocean = document.getElementById('earth-ocean');
+            const lands = [document.getElementById('earth-land-1'), document.getElementById('earth-land-2'), document.getElementById('earth-land-3')];
+            const eyesSick = document.getElementById('earth-eyes-sick');
+            const eyesHappy = document.getElementById('earth-eyes-happy');
+            const mouthSick = document.getElementById('earth-mouth-sick');
+            const mouthOk = document.getElementById('earth-mouth-ok');
+            const mouthHappy = document.getElementById('earth-mouth-happy');
+            const bandaid = document.getElementById('earth-bandaid');
+            const sparkles = document.getElementById('earth-sparkles');
+
+            if (completedCount === 0) {
+                titleEl.textContent = "Oh no! The Earth is sick! 🤒";
+                descEl.textContent = "Complete all 5 revision games to heal our planet and become an Eco-Champion!";
+                ocean.setAttribute('fill', '#94a3b8');
+                lands.forEach(l => l.setAttribute('fill', '#d6d3d1'));
+                eyesSick.classList.remove('hidden'); eyesHappy.classList.add('hidden');
+                mouthSick.classList.remove('hidden'); mouthOk.classList.add('hidden'); mouthHappy.classList.add('hidden');
+                bandaid.classList.remove('hidden'); sparkles.classList.add('hidden');
+            } else if (completedCount < 5) {
+                titleEl.textContent = `Planet Earth is recovering! (${completedCount}/5 Healed) 🌤️`;
+                descEl.textContent = "Awesome work! Keep playing the remaining games to fully restore the Earth.";
+                ocean.setAttribute('fill', '#60a5fa');
+                lands.forEach(l => l.setAttribute('fill', '#86efac'));
+                eyesSick.classList.add('hidden'); eyesHappy.classList.remove('hidden');
+                mouthSick.classList.add('hidden'); mouthOk.classList.remove('hidden'); mouthHappy.classList.add('hidden');
+                bandaid.classList.remove('hidden'); sparkles.classList.add('hidden');
+            } else {
+                titleEl.textContent = "Hurray! Planet Earth is Healthy & Happy! 🌟";
+                descEl.textContent = "You mastered all 5 parts of Chapter 5! Replay any game to aim for 15/15 stars!";
+                ocean.setAttribute('fill', '#38bdf8');
+                lands.forEach(l => l.setAttribute('fill', '#4ade80'));
+                eyesSick.classList.add('hidden'); eyesHappy.classList.remove('hidden');
+                mouthSick.classList.add('hidden'); mouthOk.classList.add('hidden'); mouthHappy.classList.remove('hidden');
+                bandaid.classList.add('hidden'); sparkles.classList.remove('hidden');
+            }
+
+            // Render 5 Game Cards
+            const grid = document.getElementById('game-cards-grid');
+            grid.innerHTML = GAMES_META.map(g => {
+                const p = progress[g.id];
+                const starsHtml = [1, 2, 3].map(s =>
+                    `<span class="${s <= p.stars ? 'text-amber-400' : 'text-slate-300'} text-xl">★</span>`
+                ).join('');
+
+                return `
+                    <div class="bg-white rounded-3xl p-5 shadow-md hover:shadow-xl transition-shadow border-2 ${g.colorBorder} flex flex-col justify-between relative overflow-hidden">
+                        ${p.completed ? `<div class="absolute top-3 right-3 bg-emerald-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">DONE ✓</div>` : ''}
+                        <div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-14 h-14 rounded-2xl ${g.colorBg} border-2 ${g.colorBorder} flex items-center justify-center text-3xl flex-shrink-0">
+                                    ${g.icon}
+                                </div>
+                                <div>
+                                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full ${g.badgeClass} mb-1">
+                                        ${g.partLabel}
+                                    </span>
+                                    <h3 class="font-game text-lg font-bold text-slate-800 leading-snug">${g.title}</h3>
+                                </div>
+                            </div>
+                            <p class="text-sm text-slate-600 font-semibold mb-4">${g.subtitle}</p>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-3 px-1">
+                                <div class="flex gap-0.5" title="Best Stars">${starsHtml}</div>
+                                <span class="text-xs font-bold text-slate-400">${p.completed ? `Best: ${p.bestPct}%` : 'Not played yet'}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="startGame(${g.id})" class="game-btn flex-1 ${g.btnBg} text-white font-game font-bold py-2.5 px-4 rounded-xl border-b-4 shadow text-sm sm:text-base">
+                                    ${p.completed ? '🔄 Replay' : '▶ Play Game'}
+                                </button>
+                                <button onclick="openNotesModal(${g.id})" class="game-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-3 rounded-xl border-b-4 border-slate-300 text-sm" title="Read Notes Part ${g.id}">
+                                    📖
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+           6. NAVIGATION & SCREEN SWITCHING
+           ===================================================================== */
+        function goHome() {
+            playSound('click');
+            currentGameId = null;
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('game-stage').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            renderHome();
+        }
+
+        function startGame(gameId) {
+            playSound('click');
+            currentGameId = gameId;
+            const meta = GAMES_META.find(g => g.id === gameId);
+
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-stage').classList.remove('hidden');
+
+            const badge = document.getElementById('stage-part-badge');
+            badge.textContent = meta.partLabel;
+            badge.className = `text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${meta.badgeClass}`;
+            document.getElementById('stage-title').textContent = `${meta.icon} ${meta.title}`;
+
+            // Dispatch to specific game initializer
+            if (gameId === 1) initGame1();
+            else if (gameId === 2) initGame2();
+            else if (gameId === 3) initGame3();
+            else if (gameId === 4) initGame4();
+            else if (gameId === 5) initGame5();
+        }
+
+        function updateStageHUD(current, total, score) {
+            document.getElementById('stage-progress-text').textContent = `${Math.min(current, total)} / ${total}`;
+            const pct = Math.round(((current - 1) / total) * 100);
+            document.getElementById('stage-progress-bar').style.width = `${pct}%`;
+            document.getElementById('stage-score-text').textContent = score;
+        }
+
+        function showResultScreen(score, total) {
+            playSound('win');
+            const pct = Math.round((score / total) * 100);
+            let stars = 1;
+            if (pct >= 90) stars = 3;
+            else if (pct >= 65) stars = 2;
+
+            // Save best progress
+            const prev = progress[currentGameId];
+            progress[currentGameId] = {
+                completed: true,
+                stars: Math.max(prev.stars, stars),
+                bestPct: Math.max(prev.bestPct, pct)
+            };
+            saveProgress();
+
+            // Update Header Stars
+            let totalStars = 0;
+            for (let i = 1; i <= 5; i++) totalStars += progress[i].stars;
+            document.getElementById('total-stars-display').textContent = `${totalStars} / 15`;
+
+            // Populate Result UI
+            document.getElementById('game-stage').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            document.getElementById('result-emoji').textContent = stars === 3 ? '🏆' : (stars === 2 ? '🌟' : '🌱');
+            document.getElementById('result-title').textContent = stars === 3 ? 'Eco-Master!' : (stars === 2 ? 'Great Job!' : 'Good Effort!');
+            document.getElementById('result-subtitle').textContent = `You completed ${GAMES_META[currentGameId - 1].partLabel}!`;
+            document.getElementById('result-score').textContent = `${score} / ${total}`;
+            document.getElementById('result-accuracy').textContent = `${pct}%`;
+
+            document.getElementById('result-stars').innerHTML = [1, 2, 3].map(s =>
+                `<span class="${s <= stars ? 'text-amber-400 scale-110' : 'text-slate-200'} transition-transform">★</span>`
+            ).join('');
+
+            const nextBtn = document.getElementById('next-game-btn');
+            if (currentGameId < 5) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = `Game ${currentGameId + 1} ➡`;
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        function replayCurrentGame() {
+            if (currentGameId) startGame(currentGameId);
+        }
+
+        function playNextGame() {
+            if (currentGameId && currentGameId < 5) {
+                startGame(currentGameId + 1);
+            }
+        }
+
+        /* =====================================================================
+           7. UTILITY: SHUFFLE ARRAY
+           ===================================================================== */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /* =====================================================================
+           8. GAME 1: RESOURCE SORTER (Notes Part 1)
+           ===================================================================== */
+        function initGame1() {
+            gameState = {
+                items: shuffleArray(GAME1_ITEMS),
+                index: 0,
+                score: 0,
+                locked: false
+            };
+            renderGame1();
+        }
+
+        function renderGame1() {
+            const { items, index, score } = gameState;
+            updateStageHUD(index + 1, items.length, score);
+            const item = items[index];
+            const board = document.getElementById('game-board');
+
+            board.innerHTML = `
+                <div class="flex flex-col items-center text-center animate-pop">
+                    <p class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-600 mb-2">
+                        Tap the correct Natural Resource bin!
+                    </p>
+
+                    <!-- Conveyor Card -->
+                    <div id="g1-card" class="w-full max-w-xl bg-gradient-to-br from-emerald-50 to-sky-50 border-2 border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-inner mb-6">
+                        <div class="text-5xl sm:text-6xl mb-3">${item.icon}</div>
+                        <p class="font-game text-lg sm:text-2xl font-bold text-slate-800 leading-snug mb-2">
+                            "${item.prompt}"
+                        </p>
+                        <p class="text-xs sm:text-sm font-bold text-slate-500">💡 Hint: ${item.hint}</p>
+                    </div>
+
+                    <!-- 4 Resource Bins -->
+                    <div class="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
+                        ${[
+                            { name: 'Animals', icon: '🐄', cls: 'bg-rose-500 hover:bg-rose-600 border-rose-700' },
+                            { name: 'Plants', icon: '🌳', cls: 'bg-emerald-500 hover:bg-emerald-600 border-emerald-700' },
+                            { name: 'Water', icon: '💧', cls: 'bg-sky-500 hover:bg-sky-600 border-sky-700' },
+                            { name: 'Minerals', icon: '⛏️', cls: 'bg-amber-500 hover:bg-amber-600 border-amber-700' }
+                        ].map(bin => `
+                            <button onclick="handleGame1Choice('${bin.name}', this)" class="g1-bin game-btn ${bin.cls} text-white font-game font-bold py-4 px-3 rounded-2xl border-b-4 shadow-md flex flex-col items-center gap-1">
+                                <span class="text-3xl">${bin.icon}</span>
+                                <span class="text-base sm:text-lg">${bin.name}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Feedback Box -->
+                    <div id="g1-feedback" class="hidden w-full max-w-xl rounded-2xl p-4 border-2 text-left animate-pop"></div>
+                </div>
+            `;
+        }
+
+        function handleGame1Choice(chosen, btnEl) {
+            if (gameState.locked) return;
+            gameState.locked = true;
+
+            const item = gameState.items[gameState.index];
+            const isCorrect = chosen === item.answer;
+            const fb = document.getElementById('g1-feedback');
+
+            // Disable all bins
+            document.querySelectorAll('.g1-bin').forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                gameState.score++;
+                playSound('correct');
+                fb.className = "w-full max-w-xl rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div>
+                        <div class="font-game font-bold text-lg text-emerald-700">✅ Correct! (${item.answer})</div>
+                        <p class="text-sm font-semibold">${item.explanation}</p>
+                    </div>
+                    <button onclick="nextGame1()" class="game-btn bg-emerald-500 hover:bg-emerald-600 text-white font-game font-bold px-5 py-2.5 rounded-xl border-b-4 border-emerald-700 whitespace-nowrap">
+                        Next ➡
+                    </button>
+                `;
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('animate-shake', 'opacity-60');
+                fb.className = "w-full max-w-xl rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-900 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div>
+                        <div class="font-game font-bold text-lg text-rose-700">❌ Oops! It belongs to ${item.answer}.</div>
+                        <p class="text-sm font-semibold">${item.explanation}</p>
+                    </div>
+                    <button onclick="nextGame1()" class="game-btn bg-rose-500 hover:bg-rose-600 text-white font-game font-bold px-5 py-2.5 rounded-xl border-b-4 border-rose-700 whitespace-nowrap">
+                        Next ➡
+                    </button>
+                `;
+            }
+            document.getElementById('stage-score-text').textContent = gameState.score;
+        }
+
+        function nextGame1() {
+            playSound('click');
+            gameState.index++;
+            gameState.locked = false;
+            if (gameState.index >= gameState.items.length) {
+                showResultScreen(gameState.score, gameState.items.length);
+            } else {
+                renderGame1();
+            }
+        }
+
+        /* =====================================================================
+           9. GAME 2: CHAIN REACTION DETECTIVE (Notes Part 2)
+           Each of the 3 disaster chains has 2 steps (Result + Impact) = 6 points total.
+           ===================================================================== */
+        function initGame2() {
+            gameState = {
+                chains: [...GAME2_CHAINS],
+                chainIndex: 0,
+                step: 'result', // 'result' or 'impact'
+                score: 0,
+                totalSteps: GAME2_CHAINS.length * 2,
+                currentStepNum: 1,
+                locked: false
+            };
+            renderGame2();
+        }
+
+        function renderGame2() {
+            const { chains, chainIndex, step, score, totalSteps, currentStepNum } = gameState;
+            updateStageHUD(currentStepNum, totalSteps, score);
+            const chain = chains[chainIndex];
+            const board = document.getElementById('game-board');
+
+            const isResultStep = step === 'result';
+            const options = shuffleArray(isResultStep ? chain.resultOptions : chain.impactOptions);
+
+            board.innerHTML = `
+                <div class="flex flex-col items-center animate-pop">
+                    <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-600 mb-3">
+                        Chain ${chainIndex + 1} of 3: ${chain.icon} ${chain.topic}
+                    </div>
+
+                    <!-- Visual 3-Step Chain Diagram -->
+                    <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-3 mb-6 items-stretch">
+                        <!-- Box 1: Cause -->
+                        <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 flex flex-col justify-center text-center">
+                            <span class="text-xs font-extrabold uppercase text-rose-600 mb-1">1. Cause</span>
+                            <p class="font-game font-bold text-slate-800 text-base">${chain.cause}</p>
+                        </div>
+
+                        <!-- Box 2: Result -->
+                        <div class="${isResultStep ? 'bg-amber-50 border-amber-400 pulse-glow' : 'bg-emerald-50 border-emerald-400'} border-2 rounded-2xl p-4 flex flex-col justify-center text-center">
+                            <span class="text-xs font-extrabold uppercase ${isResultStep ? 'text-amber-600' : 'text-emerald-600'} mb-1">2. Result</span>
+                            <p class="font-game font-bold ${isResultStep ? 'text-amber-700' : 'text-emerald-800'} text-base">
+                                ${isResultStep ? '❓ Choose the Result below!' : '✅ ' + chain.resultCorrect}
+                            </p>
+                        </div>
+
+                        <!-- Box 3: Impact -->
+                        <div class="${!isResultStep ? 'bg-amber-50 border-amber-400 pulse-glow' : 'bg-slate-100 border-slate-200'} border-2 rounded-2xl p-4 flex flex-col justify-center text-center">
+                            <span class="text-xs font-extrabold uppercase ${!isResultStep ? 'text-amber-600' : 'text-slate-400'} mb-1">3. Impact</span>
+                            <p class="font-game font-bold ${!isResultStep ? 'text-amber-700' : 'text-slate-400'} text-base">
+                                ${!isResultStep ? '❓ Choose the Impact below!' : '🔒 Unlock Result first'}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Choice Prompt -->
+                    <h3 class="font-game text-lg sm:text-xl font-bold text-slate-800 mb-3 text-center">
+                        ${isResultStep ? 'What is the immediate RESULT of this improper use?' : 'What is the final IMPACT on people and the environment?'}
+                    </h3>
+
+                    <!-- Option Buttons -->
+                    <div class="w-full max-w-2xl space-y-3 mb-4">
+                        ${options.map((opt, idx) => `
+                            <button onclick="handleGame2Choice(${idx}, this)" data-val="${opt.replace(/"/g, '&quot;')}" class="g2-opt game-btn w-full text-left bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 border-b-4 rounded-2xl p-4 font-bold text-slate-700 text-sm sm:text-base flex items-center gap-3 shadow-sm">
+                                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-game font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + idx)}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="g2-feedback" class="hidden w-full max-w-2xl rounded-2xl p-4 border-2 animate-pop"></div>
+                </div>
+            `;
+        }
+
+        function handleGame2Choice(idx, btnEl) {
+            if (gameState.locked) return;
+            gameState.locked = true;
+
+            const chosen = btnEl.getAttribute('data-val');
+            const chain = gameState.chains[gameState.chainIndex];
+            const isResultStep = gameState.step === 'result';
+            const correctAns = isResultStep ? chain.resultCorrect : chain.impactCorrect;
+            const isCorrect = chosen === correctAns;
+
+            document.querySelectorAll('.g2-opt').forEach(b => b.disabled = true);
+            const fb = document.getElementById('g2-feedback');
+
+            if (isCorrect) {
+                gameState.score++;
+                playSound('correct');
+                btnEl.classList.replace('border-slate-200', 'border-emerald-500');
+                btnEl.classList.add('bg-emerald-50');
+                fb.className = "w-full max-w-2xl rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div>
+                        <div class="font-game font-bold text-lg text-emerald-700">✅ Spot on!</div>
+                        <p class="text-sm font-semibold">${!isResultStep ? chain.explanation : 'Now find the final impact!'}</p>
+                    </div>
+                    <button onclick="nextGame2()" class="game-btn bg-emerald-500 hover:bg-emerald-600 text-white font-game font-bold px-5 py-2.5 rounded-xl border-b-4 border-emerald-700 whitespace-nowrap">
+                        Continue ➡
+                    </button>
+                `;
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('animate-shake', 'bg-rose-50', 'border-rose-400');
+                fb.className = "w-full max-w-2xl rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-900 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div>
+                        <div class="font-game font-bold text-lg text-rose-700">❌ Not quite!</div>
+                        <p class="text-sm font-semibold">The right answer is: <b>${correctAns}</b></p>
+                    </div>
+                    <button onclick="nextGame2()" class="game-btn bg-rose-500 hover:bg-rose-600 text-white font-game font-bold px-5 py-2.5 rounded-xl border-b-4 border-rose-700 whitespace-nowrap">
+                        Continue ➡
+                    </button>
+                `;
+            }
+            document.getElementById('stage-score-text').textContent = gameState.score;
+        }
+
+        function nextGame2() {
+            playSound('click');
+            gameState.locked = false;
+            gameState.currentStepNum++;
+
+            if (gameState.step === 'result') {
+                gameState.step = 'impact';
+                renderGame2();
+            } else {
+                gameState.chainIndex++;
+                gameState.step = 'result';
+                if (gameState.chainIndex >= gameState.chains.length) {
+                    showResultScreen(gameState.score, gameState.totalSteps);
+                } else {
+                    renderGame2();
+                }
+            }
+        }
+
+        /* =====================================================================
+           10. SHARED MULTIPLE-CHOICE MISSION ENGINE (Used by Game 3 & Game 4)
+           ===================================================================== */
+        function initMissionGame(missions) {
+            // Prepare shuffled options for each mission while tracking correct text
+            const prepared = missions.map(m => {
+                const correctText = m.options[m.correct];
+                const shuffledOpts = shuffleArray(m.options);
+                return {
+                    ...m,
+                    options: shuffledOpts,
+                    correctIndex: shuffledOpts.indexOf(correctText)
+                };
+            });
+
+            gameState = {
+                missions: prepared,
+                index: 0,
+                score: 0,
+                locked: false
+            };
+            renderMissionGame();
+        }
+
+        function renderMissionGame() {
+            const { missions, index, score } = gameState;
+            updateStageHUD(index + 1, missions.length, score);
+            const m = missions[index];
+            const board = document.getElementById('game-board');
+
+            board.innerHTML = `
+                <div class="flex flex-col items-center animate-pop">
+                    <span class="inline-block bg-sky-100 text-sky-800 text-xs sm:text-sm font-extrabold px-3.5 py-1 rounded-full mb-3">
+                        ${m.badge}
+                    </span>
+
+                    <div class="w-full max-w-2xl bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 sm:p-6 mb-5 text-center">
+                        <h3 class="font-game text-lg sm:text-2xl font-bold text-slate-800 leading-snug">
+                            ${m.question}
+                        </h3>
+                    </div>
+
+                    <div class="w-full max-w-2xl grid grid-cols-1 gap-3 mb-4">
+                        ${m.options.map((opt, idx) => `
+                            <button onclick="handleMissionChoice(${idx}, this)" class="mission-opt game-btn w-full text-left bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 border-b-4 rounded-2xl p-3.5 sm:p-4 font-bold text-slate-700 text-sm sm:text-base flex items-center gap-3 shadow-sm">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-game font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + idx)}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="mission-feedback" class="hidden w-full max-w-2xl rounded-2xl p-4 border-2 animate-pop"></div>
+                </div>
+            `;
+        }
+
+        function handleMissionChoice(idx, btnEl) {
+            if (gameState.locked) return;
+            gameState.locked = true;
+
+            const m = gameState.missions[gameState.index];
+            const isCorrect = idx === m.correctIndex;
+            const btns = document.querySelectorAll('.mission-opt');
+            btns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === m.correctIndex) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                }
+            });
+
+            const fb = document.getElementById('mission-feedback');
+
+            if (isCorrect) {
+                gameState.score++;
+                playSound('correct');
+                fb.className = "w-full max-w-2xl rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div>
+                        <div class="font-game font-bold text-lg text-emerald-700">✅ Awesome!</div>
+                        <p class="text-sm font-semibold">${m.explanation}</p>
+                    </div>
+                    <button onclick="nextMission()" class="game-btn bg-emerald-500 hover:bg-emerald-600 text-white font-game font-bold px-5 py-2.5 rounded-xl border-b-4 border-emerald-700 whitespace-nowrap">
+                        Next ➡
+                    </button>
+                `;
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('animate-shake', 'bg-rose-50', 'border-rose-400', 'text-rose-900');
+                fb.className = "w-full max-w-2xl rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-900 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div>
+                        <div class="font-game font-bold text-lg text-rose-700">❌ Good try! Check the green answer above.</div>
+                        <p class="text-sm font-semibold">${m.explanation}</p>
+                    </div>
+                    <button onclick="nextMission()" class="game-btn bg-rose-500 hover:bg-rose-600 text-white font-game font-bold px-5 py-2.5 rounded-xl border-b-4 border-rose-700 whitespace-nowrap">
+                        Next ➡
+                    </button>
+                `;
+            }
+            document.getElementById('stage-score-text').textContent = gameState.score;
+        }
+
+        function nextMission() {
+            playSound('click');
+            gameState.index++;
+            gameState.locked = false;
+            if (gameState.index >= gameState.missions.length) {
+                showResultScreen(gameState.score, gameState.missions.length);
+            } else {
+                renderMissionGame();
+            }
+        }
+
+        function initGame3() {
+            initMissionGame(GAME3_MISSIONS);
+        }
+
+        function initGame4() {
+            initMissionGame(GAME4_MISSIONS);
+        }
+
+        /* =====================================================================
+           11. GAME 5: GREEN LIFE HERO (Notes Part 5)
+           8 Habit Sorter Cards + 2 Protect Nature Questions = 10 Total Points
+           ===================================================================== */
+        function initGame5() {
+            const preparedNature = GAME5_NATURE_QS.map(q => {
+                const correctText = q.options[q.correct];
+                const shuffled = shuffleArray(q.options);
+                return { ...q, options: shuffled, correctIndex: shuffled.indexOf(correctText) };
+            });
+
+            gameState = {
+                habits: shuffleArray(GAME5_HABITS),
+                natureQs: preparedNature,
+                phase: 'habits', // 'habits' (0..7) then 'nature' (0..1)
+                index: 0,
+                score: 0,
+                total: GAME5_HABITS.length + GAME5_NATURE_QS.length,
+                stepCount: 1,
+                locked: false
+            };
+            renderGame5();
+        }
+
+        function renderGame5() {
+            const { phase, index, habits, natureQs, score, total, stepCount } = gameState;
+            updateStageHUD(stepCount, total, score);
+            const board = document.getElementById('game-board');
+
+            if (phase === 'habits') {
+                const h = habits[index];
+                board.innerHTML = `
+                    <div class="flex flex-col items-center text-center animate-pop">
+                        <span class="inline-block bg-teal-100 text-teal-800 text-xs sm:text-sm font-extrabold px-3.5 py-1 rounded-full mb-3">
+                            ♻️ Part A: Low-Carbon Habit Sorter
+                        </span>
+
+                        <div class="w-full max-w-xl bg-gradient-to-br from-teal-50 to-emerald-50 border-2 border-teal-200 rounded-3xl p-6 sm:p-8 shadow-inner mb-6">
+                            <div class="text-5xl sm:text-6xl mb-3">${h.icon}</div>
+                            <p class="font-game text-xl sm:text-2xl font-bold text-slate-800 leading-snug">
+                                "${h.text}"
+                            </p>
+                            <p class="text-xs sm:text-sm font-bold text-teal-700 mt-2">Which daily life category does this green habit belong to?</p>
+                        </div>
+
+                        <div class="w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                            ${[
+                                { name: 'Clothing', icon: '👕', cls: 'bg-pink-500 hover:bg-pink-600 border-pink-700' },
+                                { name: 'Food', icon: '🥗', cls: 'bg-emerald-500 hover:bg-emerald-600 border-emerald-700' },
+                                { name: 'Living', icon: '🏠', cls: 'bg-amber-500 hover:bg-amber-600 border-amber-700' },
+                                { name: 'Transport', icon: '🚶', cls: 'bg-violet-500 hover:bg-violet-600 border-violet-700' }
+                            ].map(cat => `
+                                <button onclick="handleGame5Habit('${cat.name}', this)" class="g5-btn game-btn ${cat.cls} text-white font-game font-bold py-4 px-3 rounded-2xl border-b-4 shadow-md flex flex-col items-center gap-1">
+                                    <span class="text-3xl">${cat.icon}</span>
+                                    <span class="text-base">${cat.name}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div id="g5-feedback" class="hidden w-full max-w-xl rounded-2xl p-4 border-2 text-left animate-pop"></div>
+                    </div>
+                `;
+            } else {
+                const q = natureQs[index];
+                board.innerHTML = `
+                    <div class="flex flex-col items-center animate-pop">
+                        <span class="inline-block bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-extrabold px-3.5 py-1 rounded-full mb-3">
+                            🌿 Part B: ${q.badge}
+                        </span>
+
+                        <div class="w-full max-w-2xl bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 sm:p-6 mb-5 text-center">
+                            <h3 class="font-game text-lg sm:text-2xl font-bold text-slate-800 leading-snug">
+                                ${q.question}
+                            </h3>
+                        </div>
+
+                        <div class="w-full max-w-2xl grid grid-cols-1 gap-3 mb-4">
+                            ${q.options.map((opt, idx) => `
+                                <button onclick="handleGame5Nature(${idx}, this)" class="g5-nature-opt game-btn w-full text-left bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-400 border-b-4 rounded-2xl p-4 font-bold text-slate-700 text-sm sm:text-base flex items-center gap-3 shadow-sm">
+                                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 font-game font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + idx)}</span>
+                                    <span>${opt}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div id="g5-feedback" class="hidden w-full max-w-2xl rounded-2xl p-4 border-2 animate-pop"></div>
+                    </div>
+                `;
+            }
+        }
+
+        function handleGame5Habit(chosen, btnEl) {
+            if (gameState.locked) return;
+            gameState.locked = true;
+
+            const h = gameState.habits[gameState.index];
+            const isCorrect = chosen === h.category;
+            document.querySelectorAll('.g5-btn').forEach(b => b.disabled = true);
+            const fb = document.getElementById('g5-feedback');
+
+            if (isCorrect) {
+                gameState.score++;
+                playSound('correct');
+                fb.className = "w-full max-w-xl rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 flex items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div class="font-game font-bold text-lg text-emerald-700">✅ Correct! That's a great ${h.category} habit!</div>
+                    <button onclick="nextGame5()" class="game-btn bg-emerald-500 hover:bg-emerald-600 text-white font-game font-bold px-5 py-2 rounded-xl border-b-4 border-emerald-700">Next ➡</button>
+                `;
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('animate-shake', 'opacity-60');
+                fb.className = "w-full max-w-xl rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-900 flex items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div class="font-game font-bold text-base sm:text-lg text-rose-700">❌ Actually, that belongs to <b>${h.category}</b>!</div>
+                    <button onclick="nextGame5()" class="game-btn bg-rose-500 hover:bg-rose-600 text-white font-game font-bold px-5 py-2 rounded-xl border-b-4 border-rose-700">Next ➡</button>
+                `;
+            }
+            document.getElementById('stage-score-text').textContent = gameState.score;
+        }
+
+        function handleGame5Nature(idx, btnEl) {
+            if (gameState.locked) return;
+            gameState.locked = true;
+
+            const q = gameState.natureQs[gameState.index];
+            const isCorrect = idx === q.correctIndex;
+            const btns = document.querySelectorAll('.g5-nature-opt');
+            btns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.correctIndex) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                }
+            });
+
+            const fb = document.getElementById('g5-feedback');
+            if (isCorrect) {
+                gameState.score++;
+                playSound('correct');
+                fb.className = "w-full max-w-2xl rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div>
+                        <div class="font-game font-bold text-lg text-emerald-700">✅ Well done, Green Hero!</div>
+                        <p class="text-sm font-semibold">${q.explanation}</p>
+                    </div>
+                    <button onclick="nextGame5()" class="game-btn bg-emerald-500 hover:bg-emerald-600 text-white font-game font-bold px-5 py-2.5 rounded-xl border-b-4 border-emerald-700 whitespace-nowrap">Next ➡</button>
+                `;
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('animate-shake', 'bg-rose-50', 'border-rose-400');
+                fb.className = "w-full max-w-2xl rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-900 flex flex-col sm:flex-row items-center justify-between gap-3 animate-pop";
+                fb.innerHTML = `
+                    <div>
+                        <div class="font-game font-bold text-lg text-rose-700">❌ Not quite! See the green answer above.</div>
+                        <p class="text-sm font-semibold">${q.explanation}</p>
+                    </div>
+                    <button onclick="nextGame5()" class="game-btn bg-rose-500 hover:bg-rose-600 text-white font-game font-bold px-5 py-2.5 rounded-xl border-b-4 border-rose-700 whitespace-nowrap">Next ➡</button>
+                `;
+            }
+            document.getElementById('stage-score-text').textContent = gameState.score;
+        }
+
+        function nextGame5() {
+            playSound('click');
+            gameState.locked = false;
+            gameState.stepCount++;
+
+            if (gameState.phase === 'habits') {
+                gameState.index++;
+                if (gameState.index >= gameState.habits.length) {
+                    gameState.phase = 'nature';
+                    gameState.index = 0;
+                }
+                renderGame5();
+            } else {
+                gameState.index++;
+                if (gameState.index >= gameState.natureQs.length) {
+                    showResultScreen(gameState.score, gameState.total);
+                } else {
+                    renderGame5();
+                }
+            }
+        }
+
+        /* =====================================================================
+           12. REVISION NOTES MODAL & RESET MODAL
+           ===================================================================== */
+        function openNotesModal(partNum) {
+            playSound('click');
+            const modal = document.getElementById('notes-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            selectNotesTab(partNum || 1);
+        }
+
+        function closeNotesModal() {
+            playSound('click');
+            const modal = document.getElementById('notes-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectNotesTab(partNum) {
+            const tabsEl = document.getElementById('notes-tabs');
+            tabsEl.innerHTML = [1, 2, 3, 4, 5].map(n => `
+                <button onclick="selectNotesTab(${n})" class="px-3.5 py-1.5 rounded-xl font-game font-bold text-xs sm:text-sm whitespace-nowrap transition-colors ${n === partNum ? 'bg-sky-500 text-white shadow-sm' : 'bg-white text-sky-700 hover:bg-sky-100'}">
+                    Part ${n}
+                </button>
+            `).join('');
+
+            const note = REVISION_NOTES[partNum];
+            document.getElementById('notes-content').innerHTML = `
+                <h3 class="font-game text-lg sm:text-xl font-bold text-slate-800 mb-2">${note.title}</h3>
+                ${note.html}
+            `;
+        }
+
+        function openResetModal() {
+            playSound('click');
+            const m = document.getElementById('reset-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            playSound('click');
+            const m = document.getElementById('reset-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            playSound('click');
+            progress = {
+                1: { completed: false, stars: 0, bestPct: 0 },
+                2: { completed: false, stars: 0, bestPct: 0 },
+                3: { completed: false, stars: 0, bestPct: 0 },
+                4: { completed: false, stars: 0, bestPct: 0 },
+                5: { completed: false, stars: 0, bestPct: 0 }
+            };
+            saveProgress();
+            closeResetModal();
+            renderHome();
+        }
+
+        /* =====================================================================
+           13. INITIALIZE APP ON WINDOW LOAD
+           ===================================================================== */
+        window.onload = function() {
+            renderHome();
+        };
+    </script>
+</body>
+</html>
